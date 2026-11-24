@@ -59,12 +59,12 @@ a Play release would need a declaration form.
 
 ```powershell
 node scripts/build-site.mjs
-scp -r site/dist/* vps:/srv/spaci-mobile/site/
+git add -A && git commit -m "Release site" && git push   # the VPS dashboard project "spaci-mobile" builds site/ and deploys
 ```
 
 The page and APK name follow `package.json`'s version. `site/k8s.yaml` is the one-time k3s deployment
-(nginx + Traefik ingress + Let's Encrypt) behind https://spaci-mobile.pcstack.top. Old APK versions stay
-available under `/download/` until you delete them from the server.
+(nginx + Traefik ingress + Let's Encrypt) behind https://spaci-mobile.pcstack.top. `site/dist` is committed (including the current APK) and built into an nginx image by `site/Dockerfile`; only the
+latest APK is served after a release.
 
 ## Self-update
 

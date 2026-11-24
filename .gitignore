@@ -78,4 +78,4 @@ yarn-error.log
 keystore.properties
 *.keystore
 !debug.keystore
-site/dist/
+# site/dist is committed on purpose: the VPS dashboard builds the site image from it.

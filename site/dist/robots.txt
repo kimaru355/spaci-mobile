@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /download/
+
+Sitemap: https://spaci-mobile.pcstack.top/sitemap.xml
