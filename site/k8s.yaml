@@ -1,0 +1,78 @@
+# Static download site for Spaci. Serves /srv/spaci-mobile/site (hostPath) with stock nginx.
+# Update the site by copying new files to that folder; no redeploy needed.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: spaci-mobile
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spaci-mobile
+  namespace: spaci-mobile
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: spaci-mobile }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: spaci-mobile }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: nginx
+          image: docker.io/library/nginx:1.29-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 80 }
+          readinessProbe:
+            httpGet: { path: /, port: http }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - { name: site, mountPath: /usr/share/nginx/html, readOnly: true }
+      volumes:
+        - name: site
+          hostPath: { path: /srv/spaci-mobile/site, type: Directory }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: spaci-mobile
+  namespace: spaci-mobile
+spec:
+  selector: { app.kubernetes.io/name: spaci-mobile }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+  namespace: spaci-mobile
+spec:
+  redirectScheme: { scheme: https, permanent: true }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: spaci-mobile
+  namespace: spaci-mobile
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.middlewares: spaci-mobile-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: spaci-mobile.pcstack.top
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: spaci-mobile, port: { number: 80 } } }
+  tls:
+    - hosts: [spaci-mobile.pcstack.top]
+      secretName: spaci-mobile-tls
