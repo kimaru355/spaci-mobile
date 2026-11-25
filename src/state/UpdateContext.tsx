@@ -43,6 +43,7 @@ export function UpdateProvider({ children }: { children: React.ReactNode }) {
   const [phase, setPhase] = useState<Phase>('hidden');
   const [dl, setDl] = useState<DownloadProgress>({ state: 'idle', done: 0, total: 0 });
   const [dlError, setDlError] = useState('');
+  const [speed, setSpeed] = useState(0); // bytes per second
   const busy = useRef(false);
 
   const check = useCallback(async () => {
@@ -91,8 +92,21 @@ export function UpdateProvider({ children }: { children: React.ReactNode }) {
     setDlError('');
     setDl({ state: 'downloading', done: 0, total: info.size });
     setPhase('downloading');
+    setSpeed(0);
+    let last = { t: Date.now(), done: 0 };
+    let ema = 0;
     const timer = setInterval(() => {
-      Storage.getDownloadProgress().then(setDl, () => {});
+      Storage.getDownloadProgress().then(p => {
+        setDl(p);
+        const now = Date.now();
+        const dt = (now - last.t) / 1000;
+        if (dt >= 0.5) {
+          const inst = Math.max(0, p.done - last.done) / dt;
+          ema = ema === 0 ? inst : ema * 0.7 + inst * 0.3; // smooth out bursts
+          last = { t: now, done: p.done };
+          setSpeed(ema);
+        }
+      }, () => {});
     }, 250);
     try {
       const file = await Storage.downloadUpdate(info.apkUrl, info.sha256);
@@ -128,11 +142,15 @@ export function UpdateProvider({ children }: { children: React.ReactNode }) {
         visible
         title={`Downloading Spaci ${info?.version ?? ''}`}
         progress={fraction}
-        lines={[
+        lines={
           dl.state === 'verifying'
-            ? 'Verifying download…'
-            : `${formatBytes(dl.done)} of ${formatBytes(total)}`,
-        ]}
+            ? ['Verifying download…']
+            : [
+                `Downloaded: ${formatBytes(dl.done)}`,
+                `Total size: ${total > 0 ? formatBytes(total) : 'unknown'}`,
+                `Speed: ${speed > 0 ? `${formatBytes(speed)}/s` : '—'}`,
+              ]
+        }
         buttons={[
           {
             label: 'Cancel',

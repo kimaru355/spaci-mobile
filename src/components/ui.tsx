@@ -119,7 +119,8 @@ export function ChipRow({ children }: { children: React.ReactNode }) {
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.chipRow}
-      style={{ flexGrow: 0 }}>
+      // flexShrink 0: otherwise the column parent squashes the row's height and clips the labels.
+      style={{ flexGrow: 0, flexShrink: 0 }}>
       {children}
     </ScrollView>
   );
@@ -178,8 +179,16 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: '700' },
   card: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 16, marginHorizontal: 16, marginBottom: 12 },
   button: { paddingVertical: 12, paddingHorizontal: 18, borderRadius: 12, alignItems: 'center' },
-  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, marginRight: 8 },
-  chipRow: { paddingHorizontal: 16, paddingVertical: 4 },
+  chip: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    marginRight: 8,
+    minHeight: 36,
+    flexShrink: 0,
+    justifyContent: 'center',
+  },
+  chipRow: { paddingHorizontal: 16, paddingVertical: 4, alignItems: 'center' },
   track: { flexDirection: 'row', overflow: 'hidden' },
   empty: { alignItems: 'center', justifyContent: 'center', padding: 32 },
   notice: { borderRadius: 12, padding: 12, marginHorizontal: 16, marginBottom: 12 },

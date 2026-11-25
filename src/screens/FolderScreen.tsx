@@ -68,12 +68,14 @@ export function FolderScreen({ path }: { path: string }) {
         extraData={selection.selected}
         ListEmptyComponent={data ? <Empty text="This folder is empty." /> : <Empty text="Loading…" busy />}
         renderItem={({ item }) => <BreakdownItem row={item} max={max} selection={selection} />}
-        contentContainerStyle={{ paddingBottom: selection.selecting ? 110 : 24 }}
+        contentContainerStyle={{ paddingBottom: selection.selecting ? 150 : 24 }}
       />
       {selection.selecting ? (
         <SelectionBar
           count={sel.count}
           bytes={sel.bytes}
+          allSelected={sel.allSelected}
+          onSelectAll={sel.onSelectAll}
           onClear={selection.clear}
           onDelete={sel.onDelete}
           insetBottom

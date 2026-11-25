@@ -6,10 +6,14 @@ import { useStorage } from '../state/StorageContext';
 import { confirmDelete, SelectionState } from './Selection';
 
 /** Confirm + delete whichever breakdown rows are selected; clears the selection after any data change. */
-export function useDeleteSelected(rows: BreakdownRow[], selection: SelectionState) {
+export function useDeleteSelected(
+  rows: BreakdownRow[],
+  selection: SelectionState,
+  isSelectable: (r: BreakdownRow) => boolean = () => true,
+) {
   const { deleteItems } = useDelete();
   const { dataVersion } = useStorage();
-  const { clear } = selection;
+  const { clear, selectAll } = selection;
 
   useEffect(() => {
     clear();
@@ -35,5 +39,9 @@ export function useDeleteSelected(rows: BreakdownRow[], selection: SelectionStat
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosen.map(r => r.path).join('|'), bytes, deleteItems]);
 
-  return { count: chosen.length, bytes, onDelete };
+  const selectable = rows.filter(isSelectable);
+  const allSelected = selectable.length > 0 && chosen.length === selectable.length;
+  const onSelectAll = () => selectAll(selectable.map(r => r.path));
+
+  return { count: chosen.length, bytes, allSelected, onSelectAll, onDelete };
 }

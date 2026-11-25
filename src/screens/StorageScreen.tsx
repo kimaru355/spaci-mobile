@@ -84,7 +84,11 @@ export function StorageScreen() {
   const { device, scanning, progress, hasScanned, rescan, error } = useStorage();
   const { data } = useBreakdown(null);
   const selection = useSelection();
-  const sel = useDeleteSelected(data?.children ?? [], selection);
+  const sel = useDeleteSelected(
+    data?.children ?? [],
+    selection,
+    r => !(r.isDir && r.name === 'Android'),
+  );
 
   const androidRow = data?.children.find(c => c.name === 'Android' && c.isDir);
   const androidBytes = androidRow && !androidRow.notScanned ? androidRow.bytes : 0;
@@ -199,12 +203,14 @@ export function StorageScreen() {
             selectable={!(item.isDir && item.name === 'Android')}
           />
         )}
-        contentContainerStyle={{ paddingBottom: selection.selecting ? 110 : 24 }}
+        contentContainerStyle={{ paddingBottom: selection.selecting ? 150 : 24 }}
       />
       {selection.selecting ? (
         <SelectionBar
           count={sel.count}
           bytes={sel.bytes}
+          allSelected={sel.allSelected}
+          onSelectAll={sel.onSelectAll}
           onClear={selection.clear}
           onDelete={sel.onDelete}
           insetBottom={false}

@@ -1,14 +1,13 @@
 {
-  "version": "1.2.0",
-  "versionCode": 10200,
-  "apkUrl": "https://spaci-mobile.pcstack.top/download/spaci-1.2.0.apk",
-  "sha256": "7e79bf704d7a8fbc4ac50fb015f30b7ba57609a5150f0a01e11a2eca1e88f437",
-  "size": 55576750,
-  "date": "2026-11-24",
+  "version": "1.3.0",
+  "versionCode": 10300,
+  "apkUrl": "https://spaci-mobile.pcstack.top/download/spaci-1.3.0.apk",
+  "sha256": "151e20e9e824e6c9425f912848b98b12e374f9bfb7192823585e6e7aa67dc680",
+  "size": 55579366,
+  "date": "2026-11-25",
   "notes": [
-    "Select several folders and files at once (long-press) on the Storage tab and inside folders, then delete them together.",
-    "Delete progress dialog with percentage, file count and current path. Works for huge deletes and can be cancelled. A \"Keep awake\" button runs the delete in the background with a live progress notification (and a wake lock), so you can leave the app or turn the screen off.",
-    "Self-update: the app checks for new versions, downloads, verifies the checksum and opens Android's installer. Needs the one-time \"install unknown apps\" switch for Spaci.",
-    "Spaci now has the INTERNET permission, used only for update checks and downloads. Your files are never uploaded."
+    "Update download dialog now shows downloaded size, total size and download speed, with a Cancel button.",
+    "Multi-select has \"Select all\" and \"Unselect all\", which makes \"delete everything except...\" easy. In file lists, Select all covers every matching file, not just the loaded page.",
+    "Fixed squished filter/sort buttons on the file and app lists."
   ]
 }

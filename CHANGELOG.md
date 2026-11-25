@@ -4,6 +4,12 @@ Versions follow `MAJOR.MINOR.PATCH`. The version lives in one place, `package.js
 `versionName` is read from it and `versionCode = MAJOR*10000 + MINOR*100 + PATCH`
 (1.0.0 -> 10000, 1.2.3 -> 10203).
 
+## 1.3.0
+
+- Update download dialog now shows downloaded size, total size and download speed, with a Cancel button.
+- Multi-select has "Select all" and "Unselect all", which makes "delete everything except..." easy. In file lists, Select all covers every matching file, not just the loaded page.
+- Fixed squished filter/sort buttons on the file and app lists.
+
 ## 1.2.0
 
 - Select several folders and files at once (long-press) on the Storage tab and inside folders, then delete them together.

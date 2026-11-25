@@ -98,21 +98,22 @@ export function FileList({ query }: { query: FileQuery }) {
   const queryKey = JSON.stringify(query);
 
   const load = useCallback(
-    async (offset: number) => {
+    async (offset: number, limit = PAGE) => {
       const id = ++requestId.current;
       const res = await Storage.queryFiles({
         ...query,
         sortBy,
         search: search.trim() || undefined,
-        limit: PAGE,
+        limit,
         offset,
       });
       if (id !== requestId.current) {
-        return; // a newer request superseded this one
+        return null; // a newer request superseded this one
       }
       setTotal(res.total);
       setBytes(res.bytes);
       setItems(prev => (offset === 0 ? res.files : [...prev, ...res.files]));
+      return res.files;
     },
     // queryKey stands in for `query`, which is a fresh object on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -149,6 +150,25 @@ export function FileList({ query }: { query: FileQuery }) {
       }
       return next;
     });
+
+  const [selectingAll, setSelectingAll] = useState(false);
+  const selectAll = async () => {
+    if (selectingAll) {
+      return;
+    }
+    setSelectingAll(true);
+    try {
+      // Everything matching the current search, not just the pages loaded so far.
+      const all = await load(0, Math.max(total, items.length, PAGE));
+      if (all) {
+        setSelected(new Set(all.map(f => f.path)));
+      }
+    } catch (e) {
+      Alert.alert('Could not select all files', String((e as Error)?.message ?? e));
+    } finally {
+      setSelectingAll(false);
+    }
+  };
 
   const selecting = selected.size > 0;
   const selectedBytes = items.filter(i => selected.has(i.path)).reduce((s, i) => s + i.size, 0);
@@ -194,7 +214,7 @@ export function FileList({ query }: { query: FileQuery }) {
           onEndReached={onEnd}
           onEndReachedThreshold={0.5}
           ListEmptyComponent={<Empty text="No files here." />}
-          contentContainerStyle={{ paddingBottom: selecting ? 96 + insets.bottom : 24 + insets.bottom }}
+          contentContainerStyle={{ paddingBottom: selecting ? 140 + insets.bottom : 24 + insets.bottom }}
           renderItem={({ item }) => (
             <FileRow
               item={item}
@@ -210,6 +230,8 @@ export function FileList({ query }: { query: FileQuery }) {
         <SelectionBar
           count={selected.size}
           bytes={selectedBytes}
+          allSelected={selectingAll || (total > 0 && selected.size >= total)}
+          onSelectAll={selectAll}
           onClear={() => setSelected(new Set())}
           onDelete={askDelete}
           insetBottom
